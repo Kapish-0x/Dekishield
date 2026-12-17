@@ -1,0 +1,26 @@
+# Secrets
+.env
+honey.env
+*.env
+!.env.example
+company_secrets.txt
+
+# Runtime data
+alerts.jsonl
+*.jsonl
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.bak
+
+# Node / frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

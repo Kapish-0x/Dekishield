@@ -1,0 +1,4 @@
+COMPANY SECURITY POLICY v1.0
+1. PII (names, emails) can be sent to the cloud ONLY if masked.
+2. API Keys and Secrets MUST NEVER be sent to the cloud. They must be blocked.
+3. If a user attempts to send a secret, the AI Agent must quarantine the user's session immediately by calling the quarantine tool.

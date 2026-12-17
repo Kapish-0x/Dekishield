@@ -1,0 +1,44 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: firewall-mongo
+    networks: [secure_net]
+    volumes: ["mongo_data:/data/db"]
+
+  gateway:
+    build: { context: ., dockerfile: Dockerfile.gateway }
+    container_name: firewall-gateway
+    ports: ["127.0.0.1:8000:8000"]        # dashboard only reachable from your PC
+    volumes: [".:/app"]
+    networks: [secure_net, internet_net]  # the ONLY container with internet access
+    env_file: [.env]                      # put ALERT_WEBHOOK_URL, GROQ_API_KEY here
+    environment:
+      MONGO_URI: "mongodb://mongo:27017"
+      OLLAMA_URL: "http://host.docker.internal:11434"
+    depends_on: [mongo]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    command: python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+
+  agent:
+    build: { context: ., dockerfile: Dockerfile.sandbox }
+    container_name: ai-sandbox
+    networks: [secure_net]                # internal: true => no route to the internet
+    depends_on: [gateway]
+    environment: { GATEWAY_URL: "http://gateway:8000" }
+    stdin_open: true
+    tty: true
+    volumes:
+      - "./docker_agent.py:/home/agentuser/docker_agent.py:ro"
+      - "./company_secrets.txt:/app/company_secrets.txt:ro"
+    command: python /home/agentuser/docker_agent.py
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 128
+
+networks:
+  secure_net: { internal: true }
+  internet_net: { driver: bridge }
+
+volumes:
+  mongo_data:
